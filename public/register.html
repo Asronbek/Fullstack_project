@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+
+        form {
+            background: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            max-width: 400px;
+            margin: auto;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        small {
+            color: red;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<form id="registerForm" action="/register" method="POST" onsubmit="return validateForm()">
+    <h2>Sign Up</h2>
+
+    <label for="name">Your Name</label>
+    <input type="text" name="name" id="name" required />
+
+    <label for="email">Your Email</label>
+    <input type="email" name="email" id="email" required />
+    <small id="emailError">Please enter an email with @gmail.com domain only.</small>
+
+    <label for="password">Password</label>
+    <input type="password" name="password" id="password" required />
+    <small id="passwordError">
+        Password must be at least 8 characters long, include uppercase, lowercase, a number, and a special character.
+    </small>
+
+    <label for="confirmPassword">Confirm Password</label>
+    <input type="password" name="confirmPassword" id="confirmPassword" required />
+    <small id="confirmPasswordError">Passwords do not match!</small>
+
+    <label for="birthdate">Birthdate</label>
+    <input type="date" name="birthdate" id="birthdate" required />
+
+    <button type="submit">Sign Up</button>
+</form>
+
+<script>
+    function validateForm() {
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+        const confirmPassword = document.getElementById("confirmPassword").value;
+
+        const emailError = document.getElementById("emailError");
+        const passwordError = document.getElementById("passwordError");
+        const confirmPasswordError = document.getElementById("confirmPasswordError");
+
+        let valid = true;
+
+        if (!email.endsWith("@gmail.com")) {
+            emailError.style.display = "block";
+            valid = false;
+        } else {
+            emailError.style.display = "none";
+        }
+
+        const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
+        if (!passwordRegex.test(password)) {
+            passwordError.style.display = "block";
+            valid = false;
+        } else {
+            passwordError.style.display = "none";
+        }
+
+        if (password !== confirmPassword) {
+            confirmPasswordError.style.display = "block";
+            valid = false;
+        } else {
+            confirmPasswordError.style.display = "none";
+        }
+
+        return valid;
+    }
+</script>
+
+</body>
+</html>

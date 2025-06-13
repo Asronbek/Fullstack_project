@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Order — TechFix</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="site-header">
+    <div class="container">
+        <h1 class="logo">Dern<span>Support</span></h1>
+        <nav class="nav">
+            <a href="index.html">Home</a>
+            <a href="services.html">Services</a>
+            <a href="about.html">About Us</a>
+            <a href="contact.html">Contact</a>
+            <a href="order.html" class="btn btn-primary">Order</a>
+        </nav>
+    </div>
+</header>
+
+<section class="order-section">
+    <div class="container">
+        <h3>Place an Order</h3>
+        <form class="order-form" action="/order" method="POST" novalidate>
+
+            <label for="name">Your Name</label>
+            <input type="text" id="name" name="name" placeholder="Enter your name" required />
+
+            <label for="phone">Your Phone Number</label>
+            <input type="tel" id="phone" name="phone" placeholder="+998 90 123 45 67" required pattern="^\+998\s?\d{2}\s?\d{3}\s?\d{2}\s?\d{2}$" />
+
+            <label for="service">Service Type</label>
+            <select id="service" name="service" required>
+                <option value="" disabled selected>Select</option>
+                <option value="diagnostics">Quick Diagnostics</option>
+                <option value="virus_removal">Virus Removal</option>
+                <option value="screen_replacement">Screen & Keyboard Replacement</option>
+                <option value="ssd_installation">SSD/HDD Installation</option>
+                <option value="windows_installation">Windows Installation</option>
+                <option value="cleaning">Cleaning & Cooling</option>
+            </select>
+
+            <label for="message">Additional Information</label>
+            <textarea id="message" name="message" rows="4" placeholder="Additional details or questions"></textarea>
+
+            <button type="submit" class="btn btn-primary">Place Order</button>
+        </form>
+    </div>
+</section>
+
+<footer class="site-footer">
+    <div class="container">
+        <p>&copy; 2025 DernSupport.uz — All rights reserved.</p>
+    </div>
+</footer>
+
+</body>
+</html>
+

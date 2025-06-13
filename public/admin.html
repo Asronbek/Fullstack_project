@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Admin Panel</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        header {
+            background-color: #1e2a38;
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 5px;
+        }
+        .logo {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 15px;
+            font-size: 1em;
+        }
+        nav a:hover {
+            text-decoration: underline;
+        }
+        main {
+            max-width: 1000px;
+            margin: 20px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+        .section {
+            margin-bottom: 30px;
+        }
+        .section h3 {
+            color: #007bff;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 5px;
+        }
+        .list {
+            display: grid;
+            gap: 10px;
+        }
+        .item p {
+            margin: 5px 0;
+        }
+        .item strong {
+            color: #333;
+        }
+        #message {
+            color: red;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="logo">🖥️ Computer Support</div>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/about.html">About Us</a>
+        <a href="/order.html">Order</a>
+        <a href="/contact.html">Contact</a>
+        <a href="/profile.html">Profile</a>
+        <a href="/logout" id="logoutBtn">Logout</a>
+    </nav>
+</header>
+
+<main>
+    <h2>Admin Panel</h2>
+    <p id="message"></p>
+    <div class="section" id="ordersSection">
+        <h3>Orders</h3>
+        <div id="ordersList" class="list"></div>
+    </div>
+    <div class="section" id="commentsSection">
+        <h3>Contact Messages</h3>
+        <div id="commentsList" class="list"></div>
+    </div>
+</main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        // Get email and password from localStorage
+        const email = localStorage.getItem("userEmail");
+        const password = localStorage.getItem("userPassword");
+
+        console.log("Admin log: Email loaded:", email ? email : "None");
+        console.log("Admin log: Password loaded:", password ? "Present" : "None");
+
+        if (!email || !password) {
+            console.log("Admin log: No email or password. Redirecting to login page");
+            window.location.href = "login.html";
+            return;
+        }
+
+        async function loadOrders() {
+            try {
+                console.log('Admin log: Sending /admin/orders request, email:', email);
+                const response = await fetch('/admin/orders', {
+                    method: 'GET',
+                    headers: {
+                        'Email': email,
+                        'Password': password,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                console.log('Admin log: /admin/orders response:', response.status, response.statusText);
+                if (!response.ok) {
+                    const error = await response.json().catch(() => ({ message: 'Server response invalid' }));
+                    console.log('Admin error:', error);
+                    throw new Error(error.message || 'Could not load orders');
+                }
+                const orders = await response.json();
+                console.log('Admin log: Orders:', orders);
+                const ordersList = document.getElementById('ordersList');
+                ordersList.innerHTML = '';
+                if (orders.length === 0) {
+                    ordersList.innerHTML = '<p>No orders yet</p>';
+                    return;
+                }
+                orders.forEach(order => {
+                    const item = document.createElement('div');
+                    item.className = 'item';
+                    item.innerHTML = `
+                        <p><strong>Name:</strong> ${order.name || 'Unknown'}</p>
+                        <p><strong>Phone:</strong> ${order.phone || 'Unknown'}</p>
+                        <p><strong>Service:</strong> ${order.service || 'Unknown'}</p>
+                        <p><strong>Message:</strong> ${order.message || 'None'}</p>
+                        <p><strong>Date:</strong> ${order.date ? new Date(order.date).toLocaleString('en-US') : 'Unknown'}</p>
+                    `;
+                    ordersList.appendChild(item);
+                });
+            } catch (err) {
+                console.log('Admin error (catch):', err.message);
+                document.getElementById('message').textContent = 'Error: ' + err.message;
+            }
+        }
+
+        async function loadComments() {
+            try {
+                console.log('Admin log: Sending /admin/comments request, email:', email);
+                const response = await fetch('/admin/comments', {
+                    method: 'GET',
+                    headers: {
+                        'Email': email,
+                        'Password': password,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                console.log('Admin log: /admin/comments response:', response.status, response.statusText);
+                if (!response.ok) {
+                    const error = await response.json().catch(() => ({ message: 'Server response invalid' }));
+                    console.log('Admin error:', error);
+                    throw new Error(error.message || 'Could not load messages');
+                }
+                const comments = await response.json();
+                console.log('Admin log: Comments:', comments);
+                const commentsList = document.getElementById('commentsList');
+                commentsList.innerHTML = '';
+                if (comments.length === 0) {
+                    commentsList.innerHTML = '<p>No messages yet</p>';
+                    return;
+                }
+                comments.forEach(comment => {
+                    const item = document.createElement('div');
+                    item.className = 'item';
+                    item.innerHTML = `
+                        <p><strong>Name:</strong> ${comment.name || 'Unknown'}</p>
+                        <p><strong>Email:</strong> ${comment.email || 'Unknown'}</p>
+                        <p><strong>Message:</strong> ${comment.message || 'None'}</p>
+                        <p><strong>Date:</strong> ${comment.date ? new Date(comment.date).toLocaleString('en-US') : 'Unknown'}</p>
+                    `;
+                    commentsList.appendChild(item);
+                });
+            } catch (err) {
+                console.log('Admin error (catch):', err.message);
+                document.getElementById('message').textContent = 'Error: ' + err.message;
+            }
+        }
+
+        await loadOrders();
+        await loadComments();
+
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            console.log('Admin log: Logout clicked, removing email and password');
+            localStorage.removeItem('userEmail');
+            localStorage.removeItem('userPassword');
+            window.location.href = '/login.html';
+        });
+    });
+</script>
+</body>
+</html>

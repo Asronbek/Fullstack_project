@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Profile — DernSupport</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="container">
+        <h1 class="logo">Dern<span>Support</span></h1>
+        <nav class="nav">
+            <a href="index.html">Home</a>
+            <a href="services.html">Services</a>
+            <a href="about.html">About Us</a>
+            <a href="contact.html">Contact</a>
+            <a href="order.html" class="btn btn-primary">Order</a>
+            <button onclick="logout()" class="btn btn-outline">Logout</button>
+        </nav>
+    </div>
+</header>
+
+<main class="profile-main">
+    <div class="container">
+        <h2>User Profile</h2>
+        <p id="message"></p>
+
+        <div id="profileInfo" class="profile-info">
+            <div class="profile-card">
+                <h3>Personal Information</h3>
+                <p><strong>Name:</strong> <span id="name">Loading...</span></p>
+                <p><strong>Email:</strong> <span id="email">Loading...</span></p>
+                <p><strong>Birthdate:</strong> <span id="birthdate">Loading...</span></p>
+                <p><strong>Registered On:</strong> <span id="date">Loading...</span></p>
+                <p><strong>Role:</strong> <span id="role">Loading...</span></p>
+
+                <button id="editBtn" class="btn btn-primary">Edit</button>
+            </div>
+        </div>
+
+        <form id="editForm" class="edit-form" style="display: none;">
+            <div class="profile-card">
+                <h3>Edit Information</h3>
+
+                <label for="editName">Name:</label>
+                <input type="text" id="editName" required>
+
+                <label for="editEmail">Email:</label>
+                <input type="email" id="editEmail" required>
+
+                <label for="editPassword">New Password (optional):</label>
+                <input type="password" id="editPassword" placeholder="Enter if you want to change">
+
+                <label for="editBirthdate">Birthdate:</label>
+                <input type="date" id="editBirthdate" required>
+
+                <div class="form-buttons">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="button" id="cancelBtn" class="btn btn-secondary">Cancel</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <p>&copy; 2025 DernSupport.uz — All rights reserved.</p>
+    </div>
+</footer>
+
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const email = localStorage.getItem('userEmail');
+        const password = localStorage.getItem('userPassword');
+
+        console.log('Profile log: Email:', email || 'None');
+        console.log('Profile log: Password:', password ? 'Present' : 'None');
+
+        if (!email || !password) {
+            console.log('Profile log: Missing email or password, redirecting to login');
+            const msgEl = document.getElementById('message');
+            msgEl.textContent = 'Please log in';
+            msgEl.style.color = 'red';
+            setTimeout(() => window.location.href = 'login.html', 2000);
+            return;
+        }
+
+        const profileInfo = document.getElementById('profileInfo');
+        const editForm = document.getElementById('editForm');
+        const editBtn = document.getElementById('editBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+
+        async function loadProfile() {
+            try {
+                console.log('Profile log: Fetching /profile');
+                const response = await fetch('/profile', {
+                    method: 'GET',
+                    headers: {
+                        'Email': email,
+                        'Password': password,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                console.log('Profile log: Response status:', response.status);
+
+                if (!response.ok) {
+                    const error = await response.json().catch(() => ({ message: 'Invalid server response' }));
+                    console.log('Profile error:', error);
+                    throw new Error(error.message || 'Failed to load profile');
+                }
+
+                const user = await response.json();
+                console.log('Profile log: User data:', user);
+
+                document.getElementById('name').textContent = user.name || 'Unknown';
+                document.getElementById('email').textContent = user.email || 'Unknown';
+                document.getElementById('birthdate').textContent = user.birthdate || 'Unknown';
+                document.getElementById('date').textContent = user.date
+                    ? new Date(user.date).toLocaleDateString('en-US')
+                    : 'Unknown';
+                document.getElementById('role').textContent = user.role || 'user';
+
+                document.getElementById('editName').value = user.name || '';
+                document.getElementById('editEmail').value = user.email || '';
+                document.getElementById('editBirthdate').value = user.birthdate || '';
+
+            } catch (err) {
+                console.log('Profile error (catch):', err.message);
+                const msgEl = document.getElementById('message');
+                msgEl.textContent = 'Error: ' + err.message;
+                msgEl.style.color = 'red';
+            }
+        }
+
+        await loadProfile();
+
+        editBtn.addEventListener('click', () => {
+            profileInfo.style.display = 'none';
+            editForm.style.display = 'block';
+        });
+
+        cancelBtn.addEventListener('click', () => {
+            profileInfo.style.display = 'block';
+            editForm.style.display = 'none';
+        });
+
+        editForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('editName').value;
+            const newEmail = document.getElementById('editEmail').value;
+            const newPassword = document.getElementById('editPassword').value;
+            const birthdate = document.getElementById('editBirthdate').value;
+
+            console.log('Profile log: Updating with', { name, email: newEmail, password: newPassword ? '****' : 'None', birthdate });
+
+            try {
+                const response = await fetch('/profile', {
+                    method: 'PUT',
+                    headers: {
+                        'Email': email,
+                        'Password': password,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name, email: newEmail, password: newPassword, birthdate })
+                });
+
+                console.log('Profile log: Update response:', response.status);
+
+                if (!response.ok) {
+                    const error = await response.json().catch(() => ({ message: 'Invalid server response' }));
+                    console.log('Profile error:', error);
+                    throw new Error(error.message || 'Update failed');
+                }
+
+                const result = await response.json();
+                console.log('Profile log: Update successful:', result);
+
+                if (newEmail !== email) {
+                    localStorage.setItem('userEmail', newEmail);
+                }
+                if (newPassword) {
+                    localStorage.setItem('userPassword', newPassword);
+                }
+
+                const msgEl = document.getElementById('message');
+                msgEl.textContent = 'Information saved!';
+                msgEl.style.color = 'green';
+
+                await loadProfile();
+                profileInfo.style.display = 'block';
+                editForm.style.display = 'none';
+
+            } catch (err) {
+                console.log('Profile error (catch):', err.message);
+                const msgEl = document.getElementById('message');
+                msgEl.textContent = 'Error: ' + err.message;
+                msgEl.style.color = 'red';
+            }
+        });
+    });
+
+    function logout() {
+        localStorage.removeItem('userEmail');
+        localStorage.removeItem('userPassword');
+        localStorage.removeItem('userRole');
+        window.location.href = 'index.html';
+    }
+</script>
+</body>
+</html>
+
